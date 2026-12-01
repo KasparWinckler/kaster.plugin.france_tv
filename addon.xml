@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- SPDX-FileCopyrightText: 2026-present Kaspar Winckler -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<addon id="kaster.plugin.francetv" name="france.tv" version="0.0.1" provider-name="Kaspar Winckler">
+  <requires>
+    <import addon="xbmc.python" version="3.1.0" />
+    <import addon="kaster.framework" version="0.0.3" />
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="plugin.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="fr_FR">france.tv en direct et en rediffusion</summary>
+    <summary lang="en_GB">france.tv live and on demand</summary>
+    <description lang="fr_FR">Regardez les chaînes et programmes de France Télévisions en direct et en replay.</description>
+    <description lang="en_GB">Watch France Télévisions channels and shows live and on demand.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <source></source>
+    <news>
+    </news>
+    <assets>
+      <icon>resources/images/france_tv.png</icon>
+    </assets>
+  </extension>
+</addon>
