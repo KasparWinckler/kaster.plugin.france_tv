@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026-present Kaspar Winckler
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from threading import Thread
 from urllib.parse import urlencode
 
 import kaster
@@ -84,15 +83,6 @@ def _json(method, url, **kwargs):
     resp = _CLIENT.request(method, url, expire_after=0, timeout=10, **kwargs)
     resp.raise_for_status()
     return resp.json()
-
-
-def _purge_expired_cache():
-    try:
-        _CLIENT.cache.delete(expired=True)
-    except Exception:
-        kaster.log(
-            "Failed to purge expired HTTP cache entries", level=kaster.LOG_WARNING
-        )
 
 
 def _folder_target(item):
@@ -187,7 +177,7 @@ def iter_entries(items):
             yield "video", item, item.get("id")
 
 
-def _resolve_playback(si_id, os_name="ios"):
+def resolve_playback(si_id, os_name="ios"):
     headers = {"User-Agent": _user_agent(os_name)}
     country = _json("GET", ENDPOINTS["country"])["country"]
     data = _json(
@@ -239,11 +229,3 @@ def _resolve_playback(si_id, os_name="ios"):
     properties["inputstream.adaptive.license_key"] = ENDPOINTS["hls_key"]
     return "hls", stream_url, properties
 
-
-def resolve_playback(si_id, os_name="ios"):
-    purge_thread = Thread(target=_purge_expired_cache)
-    purge_thread.start()
-    try:
-        return _resolve_playback(si_id, os_name=os_name)
-    finally:
-        purge_thread.join()
