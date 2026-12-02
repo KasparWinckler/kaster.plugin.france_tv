@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026-present Kaspar Winckler
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from threading import Thread
 from urllib.parse import urlencode
 
