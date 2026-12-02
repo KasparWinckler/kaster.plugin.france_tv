@@ -301,6 +301,7 @@ def play(item_id=None, endpoint=None, path=None, key=None, value=None, si_id=Non
 
 def run():
     kaster.run(root)
+    kaster.purge_http_cache()
 
 
 if __name__ == "__main__":

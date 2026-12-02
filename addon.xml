@@ -4,7 +4,7 @@
 <addon id="kaster.plugin.francetv" name="france.tv" version="0.0.1" provider-name="Kaspar Winckler">
   <requires>
     <import addon="xbmc.python" version="3.1.0" />
-    <import addon="kaster.framework" version="0.0.3" />
+    <import addon="kaster.framework" version="0.0.4" />
   </requires>
   <extension point="xbmc.python.pluginsource" library="plugin.py">
     <provides>video</provides>
