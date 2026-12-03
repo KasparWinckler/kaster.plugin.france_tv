@@ -20,16 +20,18 @@ ART_IMAGE_TYPES = {
 }
 
 _BREAK_RE = re.compile(r"</p\s*>|<br\s*/?>", re.IGNORECASE)
+_SPACE_RE = re.compile(r"[ \t\xa0]+")
 _TAG_RE = re.compile(r"<[^>]+>")
 
 
 def _clean_text(text):
-    if not text:
+    if not isinstance(text, str) or not text:
         return ""
+    text = html.unescape(text)
     text = _BREAK_RE.sub("\n\n", text)
     text = _TAG_RE.sub("", text)
-    text = html.unescape(text)
-    return "\n\n".join(line.strip() for line in text.splitlines() if line.strip())
+    lines = (_SPACE_RE.sub(" ", line).strip() for line in text.splitlines())
+    return "\n\n".join(line for line in lines if line)
 
 
 def _iso_date(ts):
