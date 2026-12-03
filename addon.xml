@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!-- SPDX-FileCopyrightText: 2026-present Kaspar Winckler -->
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<addon id="kaster.plugin.francetv" name="france.tv" version="0.0.3" provider-name="Kaspar Winckler">
+<addon id="kaster.plugin.france_tv" name="france.tv" version="0.0.4" provider-name="Kaspar Winckler">
   <requires>
     <import addon="xbmc.python" version="3.1.0" />
     <import addon="kaster.framework" version="0.0.4" />
