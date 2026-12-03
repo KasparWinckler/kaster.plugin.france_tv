@@ -137,6 +137,12 @@ def _build_art(kind, item, parent_imgs=None):
     return {k: v for k, v in art.items() if v}
 
 
+def _video_mediatype(item):
+    if item.get("season") is not None or item.get("episode") is not None:
+        return "episode"
+    return "movie" if item.get("type") == "unitaire" else "video"
+
+
 def _build_videoinfotag(kind, item, parent=None):
     desc = _clean_text(item.get("description") or item.get("synopsis"))
     parent_desc = _clean_text(
@@ -151,11 +157,7 @@ def _build_videoinfotag(kind, item, parent=None):
         mediatype = "video"
     elif kind == "video":
         plot = desc or parent_desc
-        mediatype = (
-            "episode"
-            if (season is not None or episode is not None)
-            else ("movie" if item.get("type") == "unitaire" else "video")
-        )
+        mediatype = _video_mediatype(item)
     else:
         plot = desc or parent_desc
         mediatype = "tvshow" if kind == "program" else "video"
@@ -197,28 +199,32 @@ def _populate_folder(
 ):
     parent_imgs = _extract_images((parent or {}).get("images"))
     entries = []
-    movie_count = episode_count = 0
+
+    movie_count = episode_count = video_count = 0
     has_program = False
 
     for entry in api.iter_entries(items, is_live=is_live):
         kind, item, _ = entry
         entries.append(entry)
-        if kind == "video":
-            is_unitaire = (
-                item.get("type") == "unitaire"
-                and item.get("season") is None
-                and item.get("episode") is None
-            )
-            if is_unitaire:
+
+        if kind == "live":
+            video_count += 1
+        elif kind == "video":
+            mediatype = _video_mediatype(item)
+            if mediatype == "episode":
+                episode_count += 1
+            elif mediatype == "movie":
                 movie_count += 1
             else:
-                episode_count += 1
+                video_count += 1
         elif kind == "program":
             has_program = True
 
-    if movie_count or episode_count:
-        folder.content = "movies" if movie_count > episode_count else "episodes"
-    elif has_program:
+    if movie_count > episode_count and movie_count > video_count:
+        folder.content = "movies"
+    elif episode_count >= movie_count and episode_count > video_count:
+        folder.content = "episodes"
+    elif has_program and not (movie_count or episode_count or video_count):
         folder.content = "tvshows"
     else:
         folder.content = "videos"
