@@ -187,6 +187,34 @@ def _build_listitem(kind, item, parent=None, parent_imgs=None):
     )
 
 
+def _count_folder_content(counts, kind, item):
+    if kind == "live":
+        counts["videos"] += 1
+    elif kind == "video":
+        mediatype = _video_mediatype(item)
+        if mediatype == "movie":
+            counts["movies"] += 1
+        elif mediatype == "episode":
+            counts["episodes"] += 1
+        else:
+            counts["videos"] += 1
+
+
+def _folder_content(counts, has_program):
+    movies = counts["movies"]
+    episodes = counts["episodes"]
+    videos = counts["videos"]
+
+    if not (movies or episodes or videos):
+        return "tvshows" if has_program else "videos"
+
+    if videos >= movies and videos >= episodes:
+        return "videos"
+    if episodes >= movies:
+        return "episodes"
+    return "movies"
+
+
 def _populate_folder(
     folder,
     items,
@@ -198,38 +226,14 @@ def _populate_folder(
     is_live=None,
 ):
     parent_imgs = _extract_images((parent or {}).get("images"))
-    entries = []
-
-    movie_count = episode_count = video_count = 0
+    content_counts = {"movies": 0, "episodes": 0, "videos": 0}
     has_program = False
 
-    for entry in api.iter_entries(items, is_live=is_live):
-        kind, item, _ = entry
-        entries.append(entry)
-
-        if kind == "live":
-            video_count += 1
-        elif kind == "video":
-            mediatype = _video_mediatype(item)
-            if mediatype == "episode":
-                episode_count += 1
-            elif mediatype == "movie":
-                movie_count += 1
-            else:
-                video_count += 1
-        elif kind == "program":
+    for kind, item, target in api.iter_entries(items, is_live=is_live):
+        _count_folder_content(content_counts, kind, item)
+        if kind == "program":
             has_program = True
 
-    if movie_count > episode_count and movie_count > video_count:
-        folder.content = "movies"
-    elif episode_count >= movie_count and episode_count > video_count:
-        folder.content = "episodes"
-    elif has_program and not (movie_count or episode_count or video_count):
-        folder.content = "tvshows"
-    else:
-        folder.content = "videos"
-
-    for kind, item, target in entries:
         li = _build_listitem(kind, item, parent, parent_imgs)
         match kind, target:
             case "rail", (k, v):
@@ -252,6 +256,8 @@ def _populate_folder(
                     )
             case _, (next_endpoint, next_path):
                 folder.add_link(li, browse, endpoint=next_endpoint, path=next_path)
+
+    folder.content = _folder_content(content_counts, has_program)
 
 
 @kaster.folder
