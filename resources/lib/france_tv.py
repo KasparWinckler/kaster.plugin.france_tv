@@ -231,7 +231,7 @@ def root(folder):
     folder.content = "videos"
     art = _addon_art()
     folder.add_link({"label": "L'offre france.tv", "art": art}, browse, endpoint="home")
-    folder.add_link({"label": "Les chaines en direct", "art": art}, live)
+    folder.add_link({"label": "Les chaînes en direct", "art": art}, live)
     folder.add_link({"label": "Les chaînes en replay", "art": art}, replay)
     folder.add_link({"label": "Les régions", "art": art}, regions)
     folder.add_link({"label": "Recherche", "art": art}, search)
