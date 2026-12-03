@@ -176,21 +176,27 @@ def _populate_folder(
 ):
     parent_imgs = _extract_images((parent or {}).get("images"))
     entries = []
-    has_video = has_program = is_movie = False
+    movie_count = episode_count = 0
+    has_program = False
+
     for entry in api.iter_entries(items):
         kind, item, _ = entry
         entries.append(entry)
         if kind == "video":
-            has_video = True
-        if item.get("type") == "unitaire" and (
-            item.get("season") is None and item.get("episode") is None
-        ):
-            is_movie = True
+            is_unitaire = (
+                item.get("type") == "unitaire"
+                and item.get("season") is None
+                and item.get("episode") is None
+            )
+            if is_unitaire:
+                movie_count += 1
+            else:
+                episode_count += 1
         elif kind == "program":
             has_program = True
 
-    if has_video:
-        folder.content = "movies" if is_movie else "episodes"
+    if movie_count or episode_count:
+        folder.content = "movies" if movie_count > episode_count else "episodes"
     elif has_program:
         folder.content = "tvshows"
     else:
