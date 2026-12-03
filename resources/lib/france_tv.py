@@ -139,7 +139,7 @@ def _build_videoinfotag(kind, item, parent=None):
         plot = desc or parent_desc
         mediatype = (
             "episode"
-            if (season or episode)
+            if (season is not None or episode is not None)
             else ("movie" if item.get("type") == "unitaire" else "video")
         )
     else:
@@ -182,10 +182,10 @@ def _populate_folder(
         entries.append(entry)
         if kind == "video":
             has_video = True
-            if item.get("type") == "unitaire" and not (
-                item.get("season") or item.get("episode")
-            ):
-                is_movie = True
+        if item.get("type") == "unitaire" and (
+            item.get("season") is None and item.get("episode") is None
+        ):
+            is_movie = True
         elif kind == "program":
             has_program = True
 
