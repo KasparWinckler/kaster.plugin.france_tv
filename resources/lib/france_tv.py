@@ -96,16 +96,16 @@ def _build_label(kind, item, parent=None):
     return title
 
 
-def _build_art(kind, item, parent=None):
+def _build_art(kind, item, parent_imgs=None):
     if kind == "live":
         source = item.get("channel") or item.get("partner") or {}
         imgs = _extract_images(source.get("images")) or _extract_images(
             item.get("images")
         )
     else:
-        parent_imgs = _extract_images((parent or {}).get("images"))
         prog_imgs = _extract_images((item.get("program") or {}).get("images"))
-        imgs = {**parent_imgs, **prog_imgs, **_extract_images(item.get("images"))}
+        item_imgs = _extract_images(item.get("images"))
+        imgs = {**(parent_imgs or {}), **prog_imgs, **item_imgs}
 
     icon = imgs.get("carre")
     wide = imgs.get("vignette_16x9")
@@ -163,10 +163,10 @@ def _build_videoinfotag(kind, item, parent=None):
     }
 
 
-def _build_listitem(kind, item, parent=None):
+def _build_listitem(kind, item, parent=None, parent_imgs=None):
     return kaster.ListItem(
         label=_build_label(kind, item, parent),
-        art=_build_art(kind, item, parent),
+        art=_build_art(kind, item, parent_imgs),
         videoinfotag=_build_videoinfotag(kind, item, parent),
     )
 
@@ -174,6 +174,7 @@ def _build_listitem(kind, item, parent=None):
 def _populate_folder(
     folder, items, parent=None, endpoint=None, path=None, key=None, value=None
 ):
+    parent_imgs = _extract_images((parent or {}).get("images"))
     entries = []
     has_video = has_program = is_movie = False
     for entry in api.iter_entries(items):
@@ -196,7 +197,7 @@ def _populate_folder(
         folder.content = "videos"
 
     for kind, item, target in entries:
-        li = _build_listitem(kind, item, parent)
+        li = _build_listitem(kind, item, parent, parent_imgs)
         match kind, target:
             case "rail", (k, v):
                 folder.add_link(
