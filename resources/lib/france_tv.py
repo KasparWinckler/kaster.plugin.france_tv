@@ -91,12 +91,15 @@ def _addon_art():
 def _build_label(kind, item, parent=None):
     if kind == "live":
         source = item.get("channel") or item.get("partner") or {}
-        return source.get("label") or item.get("title") or item.get("label") or ""
+        label = source.get("label") or item.get("title") or item.get("label") or ""
+        return label.strip()
 
-    parent_label = (parent or {}).get("label") or ""
-    title = item.get("title") or item.get("episode_title") or item.get("label") or ""
+    parent_label = ((parent or {}).get("label") or "").strip()
+    title = (
+        item.get("title") or item.get("episode_title") or item.get("label") or ""
+    ).strip()
     if kind == "video":
-        program = (item.get("program") or {}).get("label") or ""
+        program = ((item.get("program") or {}).get("label") or "").strip()
         if (
             program
             and program.lower() != parent_label.lower()
