@@ -230,17 +230,20 @@ def _populate_folder(
                 folder.add_link(
                     li, browse, endpoint=endpoint, path=path, key=k, value=v
                 )
-            case "video" | "live", item_id if item_id is not None:
-                folder.add_link(
-                    li,
-                    play,
-                    item_id=item_id,
-                    endpoint=endpoint,
-                    path=path,
-                    key=key,
-                    value=value,
-                    is_live=is_live,
-                )
+            case "video" | "live", item_id:
+                _, si_id = api.resolve_stream(item, is_live=is_live)
+                if item_id is not None or si_id:
+                    folder.add_link(
+                        li,
+                        play,
+                        item_id=item_id,
+                        endpoint=endpoint,
+                        path=path,
+                        key=key,
+                        value=value,
+                        is_live=is_live,
+                        si_id=si_id,
+                    )
             case _, (next_endpoint, next_path):
                 folder.add_link(li, browse, endpoint=next_endpoint, path=next_path)
 
@@ -311,15 +314,23 @@ def search(folder, term=None):
 
 @kaster.playable
 def play(
-    item_id=None, endpoint=None, path=None, key=None, value=None, si_id=None, is_live=None
+    item_id=None,
+    endpoint=None,
+    path=None,
+    key=None,
+    value=None,
+    si_id=None,
+    is_live=None,
 ):
     if endpoint and item_id is not None:
-        kind, item, si_id = api.get_stream(
+        kind, item, resolved_si_id = api.get_stream(
             item_id, endpoint, path=path, key=key, value=value, is_live=is_live
         )
-        if not item:
-            return None
-        li = _build_listitem(kind, item)
+        if item:
+            li = _build_listitem(kind, item)
+        else:
+            li = kaster.ListItem()
+        si_id = resolved_si_id or si_id
     else:
         li = kaster.ListItem()
 

@@ -108,7 +108,7 @@ def _find_item(items, item_id):
     return None
 
 
-def _resolve_stream_id(item, is_live=None):
+def resolve_stream(item, is_live=None):
     if is_live is not None:
         source = item.get("channel") or item.get("partner") or item
         return "live", source.get("si_id") or item.get("si_id")
@@ -151,7 +151,7 @@ def get_stream(item_id, endpoint, path=None, key=None, value=None, is_live=None)
     item = _find_item(items, item_id)
     if not item:
         return None, None, None
-    kind, si_id = _resolve_stream_id(item, is_live=is_live)
+    kind, si_id = resolve_stream(item, is_live=is_live)
     return kind, item, si_id
 
 
@@ -230,4 +230,3 @@ def resolve_playback(si_id, os_name="ios"):
 
     properties["inputstream.adaptive.license_key"] = ENDPOINTS["hls_key"]
     return "hls", stream_url, properties
-
