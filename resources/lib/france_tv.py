@@ -10,7 +10,6 @@ import kaster
 
 from . import api
 
-WIDE_THUMB_KINDS = ("video", "program", "event")
 ART_IMAGE_TYPES = {
     "carre",
     "vignette_16x9",
@@ -113,13 +112,8 @@ def _build_art(kind, item, parent=None):
     fanart = imgs.get("background_16x9") or kaster.get_info("fanart")
     poster = imgs.get("vignette_2x3") or imgs.get("vignette_3x4")
 
-    if kind not in WIDE_THUMB_KINDS and icon:
-        thumb = icon
-    else:
-        thumb = wide or icon or poster or kaster.get_info("icon")
-
     art = {
-        "thumb": thumb,
+        "thumb": icon or poster or kaster.get_info("icon"),
         "icon": icon or kaster.get_info("icon"),
         "fanart": fanart,
         "poster": poster,
