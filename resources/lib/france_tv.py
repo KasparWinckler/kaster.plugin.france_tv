@@ -35,9 +35,18 @@ def _clean_text(text):
 
 
 def _iso_date(ts):
-    if not ts:
+    if not ts or isinstance(ts, bool):
         return None
-    return datetime.fromtimestamp(int(ts), tz=UTC).strftime("%Y-%m-%d")
+    try:
+        if isinstance(ts, (int, float)) or (
+            isinstance(ts, str) and ts.lstrip("-").isdigit()
+        ):
+            return datetime.fromtimestamp(int(ts), tz=UTC).strftime("%Y-%m-%d")
+        if isinstance(ts, str):
+            return datetime.fromisoformat(ts).strftime("%Y-%m-%d")
+    except (ValueError, OverflowError, OSError):
+        return None
+    return None
 
 
 def _split_names(value):
