@@ -186,14 +186,21 @@ def _build_listitem(kind, item, parent=None, parent_imgs=None):
 
 
 def _populate_folder(
-    folder, items, parent=None, endpoint=None, path=None, key=None, value=None
+    folder,
+    items,
+    parent=None,
+    endpoint=None,
+    path=None,
+    key=None,
+    value=None,
+    is_live=None,
 ):
     parent_imgs = _extract_images((parent or {}).get("images"))
     entries = []
     movie_count = episode_count = 0
     has_program = False
 
-    for entry in api.iter_entries(items):
+    for entry in api.iter_entries(items, is_live=is_live):
         kind, item, _ = entry
         entries.append(entry)
         if kind == "video":
@@ -232,6 +239,7 @@ def _populate_folder(
                     path=path,
                     key=key,
                     value=value,
+                    is_live=is_live,
                 )
             case _, (next_endpoint, next_path):
                 folder.add_link(li, browse, endpoint=next_endpoint, path=next_path)
@@ -241,8 +249,16 @@ def _populate_folder(
 def browse(folder, endpoint=None, path=None, key=None, value=None):
     parent, items = api.get(endpoint, path=path, key=key, value=value)
     folder.category = parent.get("label") or ""
+    is_live = "true" if parent.get("type") == "live" else None
     _populate_folder(
-        folder, items, parent=parent, endpoint=endpoint, path=path, key=key, value=value
+        folder,
+        items,
+        parent=parent,
+        endpoint=endpoint,
+        path=path,
+        key=key,
+        value=value,
+        is_live=is_live,
     )
 
 
@@ -294,10 +310,12 @@ def search(folder, term=None):
 
 
 @kaster.playable
-def play(item_id=None, endpoint=None, path=None, key=None, value=None, si_id=None):
+def play(
+    item_id=None, endpoint=None, path=None, key=None, value=None, si_id=None, is_live=None
+):
     if endpoint and item_id is not None:
         kind, item, si_id = api.get_stream(
-            item_id, endpoint, path=path, key=key, value=value
+            item_id, endpoint, path=path, key=key, value=value, is_live=is_live
         )
         if not item:
             return None

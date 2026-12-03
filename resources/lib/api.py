@@ -108,8 +108,8 @@ def _find_item(items, item_id):
     return None
 
 
-def _resolve_stream_id(item):
-    if item.get("is_live"):
+def _resolve_stream_id(item, is_live=None):
+    if is_live is not None:
         source = item.get("channel") or item.get("partner") or item
         return "live", source.get("si_id") or item.get("si_id")
     return "video", item.get("si_id")
@@ -129,8 +129,8 @@ def get(endpoint, path=None, key=None, value=None):
             value = int(value)
         data = next((c for c in data["collections"] if c.get(key) == value), {})
 
-    item = data.get("item") or data
     items = data.get("collections") or data.get("items") or data.get("result") or []
+    item = data.get("item") or data
     return item, items
 
 
@@ -146,19 +146,23 @@ def get_replay_sources():
     return sources
 
 
-def get_stream(item_id, endpoint, path=None, key=None, value=None):
+def get_stream(item_id, endpoint, path=None, key=None, value=None, is_live=None):
     _, items = get(endpoint, path=path, key=key, value=value)
     item = _find_item(items, item_id)
     if not item:
         return None, None, None
-    kind, si_id = _resolve_stream_id(item)
+    kind, si_id = _resolve_stream_id(item, is_live=is_live)
     return kind, item, si_id
 
 
-def iter_entries(items):
+def iter_entries(items, is_live=None):
     for item in items:
         item_type = item.get("type")
         if item_type in _IGNORED_TYPES:
+            continue
+
+        if is_live is not None:
+            yield "live", item, item.get("id")
             continue
 
         if "items" in item:
@@ -169,8 +173,6 @@ def iter_entries(items):
                     else ("label", item.get("label"))
                 )
                 yield "rail", item, target
-        elif item.get("is_live"):
-            yield "live", item, item.get("id")
         elif target := _folder_target(item):
             yield item_type or "categorie", item, target
         elif item.get("si_id"):
