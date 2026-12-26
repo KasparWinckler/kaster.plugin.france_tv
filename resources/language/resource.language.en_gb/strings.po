@@ -1,0 +1,24 @@
+# Kodi Media Center language file
+# Addon Name: france.tv
+# Addon id: kaster.plugin.france_tv
+# Addon Provider: Kaspar Winckler
+msgid ""
+msgstr ""
+"Project-Id-Version: kaster.plugin.france_tv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr ""
+
+msgctxt "#32001"
+msgid "Operating system"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Platform emulated for API requests (android or ios)."
+msgstr ""

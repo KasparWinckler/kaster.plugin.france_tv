@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+    <section id="kaster.plugin.france_tv">
+        <category id="general" label="32000" help="">
+            <group id="1" label="">
+                <setting id="os" type="string" label="32001" help="32002">
+                    <level>2</level>
+                    <default>android</default>
+                    <constraints>
+                        <options>
+                            <option label="android">android</option>
+                            <option label="ios">ios</option>
+                        </options>
+                    </constraints>
+                    <control type="spinner" format="string"/>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>
