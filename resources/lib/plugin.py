@@ -45,10 +45,8 @@ def play(si_id=None, endpoint=None, path=None, index=None):
     )
 
     properties = {
-        "inputstream": "inputstream.adaptive",
         "inputstream.adaptive.manifest_headers": headers,
         "inputstream.adaptive.stream_headers": headers,
-        "inputstream.adaptive.stream_selection_type": "fixed-res",
     }
 
     query = urlsplit(url).query
