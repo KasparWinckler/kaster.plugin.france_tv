@@ -10,7 +10,7 @@ from resources.lib.france_tv import Item
 
 
 def get_os():
-    return "ios" if kaster.get_setting("os") == "ios" else "android"
+    return "ios" if kaster.get_setting("os").lower() == "ios" else "android"
 
 
 def get_session(os_name=None):
@@ -24,8 +24,7 @@ def get_session(os_name=None):
 @kaster.playable
 def play(si_id=None, endpoint=None, path=None, index=None):
     os_name = get_os()
-    session = get_session(os_name)
-    with session:
+    with get_session(os_name) as session:
         url, video, meta = Item.play(
             session,
             si_id,
@@ -36,7 +35,7 @@ def play(si_id=None, endpoint=None, path=None, index=None):
         )
 
     if not url:
-        return None
+        raise ValueError("Ce flux n'est pas disponible.")
 
     fmt = video.get("format")
     kind = "mpd" if fmt == "dash" else fmt
@@ -60,7 +59,7 @@ def play(si_id=None, endpoint=None, path=None, index=None):
         drm_cfg = {"none": {"license": {"req_headers": headers}}}
         properties["inputstream.adaptive.drm"] = json.dumps(drm_cfg)
 
-    return getattr(kaster.ListItem(meta), kind)(url, properties=properties)
+    return getattr(kaster.addon_item(meta), kind)(url, properties=properties)
 
 
 @kaster.folder
