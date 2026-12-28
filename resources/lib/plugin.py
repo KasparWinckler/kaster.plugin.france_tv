@@ -133,3 +133,8 @@ def menu(folder, entry=None, endpoint=None, path=None, index=None):
 
 def run():
     kaster.run(root)
+
+
+@kaster.folder(iptv={"countries": "FR", "languages": "fr"})
+def iptv(folder):
+    menu(folder, entry="live")
