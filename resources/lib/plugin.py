@@ -14,11 +14,8 @@ def get_os():
 
 
 def get_session(os_name=None):
-    session = kaster.HttpCache()
-    session.headers["User-Agent"] = ua_generator.generate(
-        platform=os_name or get_os()
-    ).text
-    return session
+    ua = ua_generator.generate(platform=os_name or get_os())
+    return kaster.HttpCache(headers=ua.headers.get())
 
 
 @kaster.playable
